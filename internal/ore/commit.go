@@ -41,6 +41,9 @@ func (BodyValidator) Validate(it Item) error {
 }
 
 func ApplyValidated(v Validator, s Store, it Item) error {
-	_ = v.Validate(it)
+	// 品位校验必须先于落盘；失败即上浮，禁止静默提交脏批次。
+	if err := v.Validate(it); err != nil {
+		return err
+	}
 	return s.Commit(it)
 }
